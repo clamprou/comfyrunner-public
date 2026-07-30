@@ -1,0 +1,114 @@
+{
+  "name": "ComfyRunner",
+  "version": "1.0.13",
+  "description": "ComfyRunner desktop app with workflow server",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "cross-env VITE_DEV_SERVER_PORT=5173 concurrently \"npm:dev:renderer\" \"npm:dev:electron\" \"npm:dev:auth\"",
+    "dev:renderer": "vite",
+    "dev:electron": "wait-on tcp:5173 && electron .",
+    "dev:comfyui": "python ./workflow-server/main.py",
+    "dev:auth": "python ./api-server/run.py",
+    "dev:electron-only": "cross-env VITE_DEV_SERVER_PORT=5173 VITE_API_BASE_URL=https://api.comfyrunner.com AI_API_BASE_URL=https://api.comfyrunner.com concurrently \"npm:dev:renderer\" \"npm:dev:electron\"",
+    "build": "node scripts/clean-build.cjs && npm run build:py && npm run build:renderer && electron-builder --win",
+    "build:py": "npm run build:py:workflow",
+    "build:py:workflow": "cd workflow-server && pyinstaller workflow_server.spec && cd ..",
+    "build:renderer": "node scripts/copy-icon.cjs && vite build && node scripts/write-api-config.cjs",
+    "clean": "node scripts/clean-build.cjs",
+    "build:electron-only": "npm run clean && npm run build:renderer && electron-builder --win",
+    "postinstall": "electron-builder install-app-deps && node scripts/copy-icon.cjs",
+    "start": "electron .",
+    "debug": "electron . --inspect"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clamprou/comfyrunner-public.git"
+  },
+  "author": "Christos Lamproy",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/clamprou/comfyrunner-public/issues"
+  },
+  "homepage": "https://github.com/clamprou/comfyrunner-public#readme",
+  "devDependencies": {
+    "@types/node": "^22.18.12",
+    "@types/react": "^18.3.7",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.0.1",
+    "electron": "^38.2.0",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.10",
+    "typescript": "^5.6.2",
+    "vite": "^7.2.7",
+    "wait-on": "^8.0.2"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "cross-env": "^7.0.3",
+    "electron-updater": "^6.3.9",
+    "lucide-react": "^0.453.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "build": {
+    "productName": "ComfyRunner",
+    "icon": "comfyrunner.png",
+    "appId": "com.comfyrunner.app",
+    "protocols": [
+      {
+        "name": "ComfyRunner",
+        "schemes": [
+          "comfyrunner"
+        ]
+      }
+    ],
+    "files": [
+      "dist/**",
+      "electron/**",
+      "assets/**",
+      "models/**",
+      "package.json",
+      "comfyrunner.png"
+    ],
+    "extraResources": [
+      {
+        "from": "workflow-server/dist/workflow-server",
+        "to": "workflow-server",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "clamprou",
+      "repo": "comfyrunner-releases",
+      "vPrefixedTagName": true,
+      "releaseType": "release"
+    },
+    "mac": {
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "comfyrunner-setup.exe",
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "deleteAppDataOnUninstall": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility"
+    }
+  }
+}

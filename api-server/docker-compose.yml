@@ -1,0 +1,26 @@
+# NOTE: This docker-compose.yml is OPTIONAL for local development only.
+# For production, use Supabase (cloud PostgreSQL) by setting DATABASE_URL environment variable.
+# To use Supabase, skip this docker-compose setup and set DATABASE_URL in your .env file.
+# See SUPABASE_MIGRATION.md for details.
+
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: comfyrunner-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: comfyrunner
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+

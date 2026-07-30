@@ -1,0 +1,23 @@
+# Ignore Electron app files when deploying from root
+node_modules/
+dist/
+electron/
+src/
+workflow-server/
+*.json
+!api-server/package.json
+!api-server/Procfile
+!api-server/requirements.txt
+!api-server/nixpacks.toml
+*.md
+!api-server/*.md
+vite.config.ts
+tailwind.config.js
+postcss.config.js
+tsconfig.json
+pyrightconfig.json
+index.html
+assets/
+models/
+stripe.exe
+Untitled
